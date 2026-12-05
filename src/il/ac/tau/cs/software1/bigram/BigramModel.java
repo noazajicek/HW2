@@ -1,7 +1,12 @@
 package il.ac.tau.cs.software1.bigram;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
@@ -79,8 +84,30 @@ public class BigramModel {
      * @post: mBigramCounts = prev(mBigramCounts)
      */
     public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
-        // TODO: implement
-        return null;
+        List<String> vocabularyList = new ArrayList<>();
+        try (BufferedReader bufferedReader = new BufferedReader(new FileReader(fileName))) {
+            String line;
+            boolean gotMaxSize = false;
+
+            // Read the file line by line
+            while ((line = bufferedReader.readLine()) != null && !gotMaxSize) {
+                String[] newTokens = line.trim().split("\\s+");
+
+                // Add new tokens to the vocabulary list, ensuring we don't exceed MAX_VOCABULARY_SIZE
+                for (String token : newTokens) {
+                    if (vocabularyList.size() >= MAX_VOCABULARY_SIZE) {
+                        gotMaxSize = true;
+                        break;
+                    }
+                    
+                    String normalizedWord = normalizeWord(token);
+                    if (normalizedWord != null && !vocabularyList.contains(normalizedWord)) {
+                        vocabularyList.add(normalizedWord);
+                    }
+                }
+            }
+        }
+        return vocabularyList.toArray(new String[0]);
     }
 
     /*
