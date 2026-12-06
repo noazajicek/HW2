@@ -206,8 +206,23 @@ public class BigramModel {
      * @post: if sentence is probable, according to the model, $ret = true, else, $ret = false
      */
     public boolean isLegalSentence(String sentence) { // Question 5
-        // TODO: implement
-        return false;
+        if (sentence.isEmpty()) {
+            return true;
+        }
+
+        String[] words = sentence.split(" ");
+        if (words.length == 1) {
+            return findIndex(mVocabulary, words[0]) != ELEMENT_NOT_FOUND;
+        }
+
+        for (int i = 0; i < words.length - 1; i++) {
+            int index1 = findIndex(mVocabulary, words[i]);
+            int index2 = findIndex(mVocabulary, words[i + 1]);
+            if (index1 == ELEMENT_NOT_FOUND || index2 == ELEMENT_NOT_FOUND || mBigramCounts[index1][index2] == 0) {
+                return false; // If either word is not in the vocabulary or the bigram count is zero, the sentence is illegal
+            }
+        }
+        return true; // All bigrams in the sentence are legal
     }
 
     ///////////////////////////////////////////////////////////////////////////
